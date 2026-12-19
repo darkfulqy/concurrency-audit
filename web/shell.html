@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>并发上限核验 · Concurrency Audit</title>
+<style>/* THEME */</style>
+</head>
+<body>
+<header>
+  <div class="row wrap">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" fill="#155951"/>
+        <path d="M9 12H22M14 20H32M9 28H19" stroke="#e3ffef" stroke-width="4.3" stroke-linecap="round"/>
+        <path d="M26 8V32" stroke="#efbb65" stroke-width="2"/>
+      </svg>
+      <div>并发上限核验<span>Concurrency Audit</span></div>
+    </div>
+    <div class="actions">
+      <span class="offline"><i></i>离线运行</span>
+      <input type="file" hidden id="file">
+      <button id="upload">导入 TSV</button>
+      <button id="save" class="primary">导出 JSON <span aria-hidden="true">↓</span></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <aside>
+    <section>
+      <h2>选择记录</h2>
+      <div id="samples" aria-label="内置样例"></div>
+      <select id="choice" aria-label="选择内置记录"></select>
+      <button id="edit">查看或粘贴数据</button>
+    </section>
+    <section>
+      <div class="row"><h2>模拟固定上限</h2><button id="reset" class="link">复原</button></div>
+      <p id="mode"></p>
+      <div class="row quota">
+        <input aria-label="调整并发名额" id="budget" type="range" min="0" max="16" step="1">
+        <input aria-label="名额数" id="amount" type="number" min="0" max="1000000" step="1">
+      </div>
+      <button id="uniform">固定为当前数值</button>
+      <p class="note">模拟会覆盖中途的额度调整。复原后按原始记录核验。</p>
+    </section>
+    <details id="guide">
+      <summary>如何读这份结果</summary>
+      <p>任务从开始时刻占用名额，到结束时释放。相同时刻交接不重叠。</p>
+      <p>最短的必然占用区间决定下界，最长的可能占用区间决定上界。时间误差若有相关性，区间可能更保守。</p>
+      <p>只有完整记录的可能占用也不超限，才能确认未超限。部分记录只统计已观察到的任务。</p>
+    </details>
+  </aside>
+  <div class="content">
+    <div class="row above"><span id="title"></span><span id="source"></span></div>
+    <div id="error" role="alert" hidden></div>
+    <article id="report">
+      <section id="decision" aria-live="polite">
+        <div class="row">
+          <h1 id="result"></h1>
+          <div id="badge"></div>
+        </div>
+        <p id="explanation"></p>
+        <div class="stats">
+          <div><span>已观测峰值 · 名额</span><b id="peak"></b></div>
+          <div><span>确定超限时长</span><b id="confirmed"></b></div>
+          <div><span>可能超限时长 <small>（含确定）</small></span><b id="possible"></b></div>
+        </div>
+      </section>
+      <section class="plot">
+        <div class="row"><h2>并发占用</h2><span id="units"></span></div>
+        <div class="keys"><span>必然占用</span><span>不确定区间</span><span>上限</span><span>确定超限</span></div>
+        <div id="chart" tabindex="0" role="slider" aria-label="时间区间，左右方向键切换"></div>
+        <div class="row browse">
+          <div><button id="prev" aria-label="上一时段">←</button><button id="next" aria-label="下一时段">→</button><span id="pos"></span></div>
+          <button id="jump" class="link">回到关键时段</button>
+        </div>
+        <div id="focus"></div>
+      </section>
+      <section class="evidence">
+        <div class="row"><h2 id="proofHead">核验依据</h2><span id="proofAt"></span></div>
+        <p id="why"></p>
+        <div id="tasks"></div>
+        <div id="math"></div>
+      </section>
+    </article>
+    <details id="editor">
+      <summary>原始 TSV 和输入格式</summary>
+      <p>每列用制表符分隔。首行字段为 trace、版本 1、单位、初始额度和记录范围。时间使用同一时钟的非负整数。</p>
+      <pre>trace  1  ms  8  complete
+job    A  2   0  10
+job    B  4   8  11  15  18
+limit  12  5</pre>
+      <p>job 后填任务 ID、权重、起止时刻。存在误差时填最早开始、最晚开始、最早结束、最晚结束。limit 后填生效时刻及新上限。记录不完整时用 partial。</p>
+      <textarea id="input" aria-label="原始 TSV 数据" rows="8" wrap="off" spellcheck="false"></textarea>
+      <div class="row"><button class="primary" id="apply">核验这份数据</button><button id="download">下载原始 TSV</button></div>
+      <p>输入框支持 Tab 键，请用 Esc 跳到核验按钮。文件限 8 MiB，至多 100,000 条任务及额度记录。</p>
+    </details>
+  </div>
+</main>
+<footer class="wrap">MoonBit 本地计算 · 数据只在当前页面处理 · 图表显示任务占用的名额数</footer>
+<script type="module">
+/* ENGINE */
+/* DEMOS */
+/* VIEW */
+</script>
+</body>
+</html>
