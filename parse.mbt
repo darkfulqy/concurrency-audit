@@ -49,7 +49,10 @@ fn check_job(
     )
   }
   for c in job.id {
-    if c < ' ' || c == '\u{7f}' {
+    if c < ' ' ||
+      (c >= '\u{7f}' && c <= '\u{9f}') ||
+      c == '\u{2028}' ||
+      c == '\u{2029}' {
       raise Invalid(line, "control character in job ID")
     }
   }
@@ -131,7 +134,8 @@ pub fn parse(text : String) -> Trace raise AuditError {
   let times : Map[Int64, Bool] = Map([])
   let mut header : (String, Int64, Bool)? = None
   let mut line = 0
-  for raw in text.split("\n") {
+  let content = text.strip_prefix("\u{feff}").unwrap_or(text.to_string_view())
+  for raw in content.split("\n") {
     line += 1
     let row = raw.trim_end(chars="\r")
     if row.is_blank() || row.has_prefix("#") {

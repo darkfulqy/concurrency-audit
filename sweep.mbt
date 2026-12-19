@@ -43,6 +43,20 @@ fn events_for(trace : Trace) -> Array[Event] {
 }
 
 ///|
+/// Compare UTF-16 code units first. The default String ordering compares
+/// lengths first on some targets, which changes the reported witness.
+fn compare_ids(a : String, b : String) -> Int32 {
+  let common = if a.length() < b.length() { a.length() } else { b.length() }
+  for i in 0..<common {
+    let order = a.at(i).compare(b.at(i))
+    if order != 0 {
+      return order
+    }
+  }
+  a.length().compare(b.length())
+}
+
+///|
 fn witness(jobs : Array[Job], window : Span, certain~ : Bool) -> Witness {
   let tick = window.start
   let candidates = jobs.filter(job => {
@@ -54,7 +68,7 @@ fn witness(jobs : Array[Job], window : Span, certain~ : Bool) -> Witness {
   })
   candidates.sort_by((a, b) => {
     if a.weight == b.weight {
-      a.id.compare(b.id)
+      compare_ids(a.id, b.id)
     } else {
       b.weight.compare(a.weight)
     }

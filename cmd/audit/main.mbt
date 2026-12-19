@@ -65,8 +65,8 @@ async fn main {
       println(usage)
       return
     }
-    [_, "--json", path] => (path, true)
-    [_, path] if path != "--json" => (path, false)
+    [_, "--json", path] if path == "-" || !path.has_prefix("-") => (path, true)
+    [_, path] if path == "-" || !path.has_prefix("-") => (path, false)
     _ => {
       @stdio.stderr.write(@utf8.encode(usage + "\n"))
       @env.exit(64)

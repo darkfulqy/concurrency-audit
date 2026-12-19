@@ -81,6 +81,7 @@ pub impl @json.ToJson for Verdict with fn to_json(self) {
 ///|
 /// Durations are measured only between the first possible start and last
 /// possible finish. possible_ticks includes time counted in definite_ticks.
+/// Spans cover [first, last). Earlier limit updates still set the opening capacity.
 #derive(@debug.Debug, Eq, @json.ToJson)
 pub struct Report {
   verdict : Verdict
