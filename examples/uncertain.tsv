@@ -1,0 +1,6 @@
+# Synthetic requests. Both clocks are reported as bounded ranges in ms.
+trace	1	ms	8	complete
+job	index-01	3	0	0	30	36
+job	encode-02	4	8	10	22	27
+job	fetch-03	3	23	28	44	45
+job	write-04	2	36	37	46	48

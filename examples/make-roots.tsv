@@ -1,0 +1,5 @@
+# Clean build. Top-level Make only. Worker activity was not captured.
+trace	1	ns	8	partial
+job	s10_sdk_components	1	0	2094236501
+job	drdds	1	480953042	2513503418
+job	s10_sdk_deploy	1	2884798959	2999255751

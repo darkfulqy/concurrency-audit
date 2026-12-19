@@ -1,0 +1,4 @@
+# Synthetic, above the exact integer range of a JavaScript Number.
+trace	1	ns	1	complete
+job	worker-A	1	12000000000000001	12000000000000004
+job	worker-B	1	12000000000000003	12000000000000006
