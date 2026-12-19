@@ -1,0 +1,11 @@
+/_build/
+/.mooncakes/
+/target/
+.DS_Store
+*.local.tsv
+*.local.json
+*.tmp
+__pycache__/
+*.pyc
+.env
+.env.*

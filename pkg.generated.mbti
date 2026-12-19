@@ -1,0 +1,91 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "darkfulqy/concurrency_audit"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub fn analyze(Trace) -> Report raise AuditError
+
+pub fn audit(String) -> Report raise AuditError
+
+pub fn parse(String) -> Trace raise AuditError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror AuditError {
+  Invalid(Int32, String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Change {
+  at : Int64
+  slots : Int64
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Job {
+  id : String
+  weight : Int64
+  start_min : Int64
+  start_max : Int64
+  finish_min : Int64
+  finish_max : Int64
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Report {
+  verdict : Verdict
+  unit : String
+  complete : Bool
+  job_count : Int32
+  first : Int64
+  last : Int64
+  peak_lower : Int64
+  peak_upper : Int64
+  definite_ticks : Int64
+  possible_ticks : Int64
+  definite : Witness?
+  possible_only : Witness?
+  spans : Array[Span]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Span {
+  start : Int64
+  finish : Int64
+  capacity : Int64
+  lower : Int64
+  upper : Int64
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub(all) struct Trace {
+  unit : String
+  complete : Bool
+  initial : Int64
+  jobs : Array[Job]
+  changes : Array[Change]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Verdict {
+  Within
+  Exceeded
+  Uncertain
+}
+pub impl @json.ToJson for Verdict
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Witness {
+  window : Span
+  jobs : Array[Job]
+  weight : Int64
+}
+
+// Type aliases
+
+// Traits
