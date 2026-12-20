@@ -58,6 +58,23 @@ fn explain(r : @engine.Report) -> String {
 }
 
 ///|
+async fn diagnostic(
+  structured : Bool,
+  message : String,
+  line~ : Int32 = 0,
+) -> Unit {
+  let text = if structured {
+    let data : Json = { "error": message, "line": line }
+    data.stringify()
+  } else if line > 0 {
+    "Line \{line}: \{message}"
+  } else {
+    message
+  }
+  @stdio.stderr.write(@utf8.encode(text + "\n"))
+}
+
+///|
 async fn main {
   let args = @env.args()
   let (path, structured) = match args {
@@ -68,25 +85,19 @@ async fn main {
     [_, "--json", path] if path == "-" || !path.has_prefix("-") => (path, true)
     [_, path] if path == "-" || !path.has_prefix("-") => (path, false)
     _ => {
-      @stdio.stderr.write(@utf8.encode(usage + "\n"))
+      diagnostic(args.length() > 1 && args[1] == "--json", usage)
       @env.exit(64)
     }
   }
   let text = read_input(path) catch {
     e => {
-      @stdio.stderr.write(@utf8.encode("Cannot read UTF-8 input: \{e}\n"))
+      diagnostic(structured, "Cannot read UTF-8 input: \{e}")
       @env.exit(66)
     }
   }
   let report = @engine.audit(text) catch {
     @engine.Invalid(line, reason) => {
-      let data : Json = { "error": reason, "line": line }
-      let error = if structured {
-        data.stringify()
-      } else {
-        "Line \{line}: \{reason}"
-      }
-      @stdio.stderr.write(@utf8.encode(error + "\n"))
+      diagnostic(structured, reason, line~)
       @env.exit(64)
     }
   }

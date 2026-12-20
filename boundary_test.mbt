@@ -75,3 +75,58 @@ test "bad capacities, record sizes and controls are rejected" {
   }
   assert_true(result is Err(_))
 }
+
+///|
+test "Unicode whitespace is allowed inside IDs but not at their edges" {
+  let head = "trace\t1\tms\t1\tcomplete\njob\t"
+  for edge in ["\u{00a0}", "\u{2003}", "\u{3000}", "\u{202f}"] {
+    for id in [edge + "file", "file" + edge, edge] {
+      let r = Ok(@concurrency_audit.parse(head + id + "\t1\t0\t1")) catch {
+        e => Err(e)
+      }
+      assert_true(r is Err(@concurrency_audit.Invalid(2, _)))
+    }
+    let valid = @concurrency_audit.parse(
+      head + "中" + edge + "文" + "\t1\t0\t1",
+    )
+    assert_eq(valid.jobs[0].id, "中" + edge + "文")
+  }
+}
+
+///|
+test "equal weights use code units even when scalar order differs" {
+  let report = @concurrency_audit.audit(
+    "trace\t1\tms\t1\tcomplete\njob\t｡\t2\t0\t2\njob\t😀\t2\t0\t2",
+  )
+  guard report.definite is Some(w) else { fail("missing witness") }
+  assert_eq(w.jobs[0].id, "😀")
+}
+
+///|
+test "same-tick capacity change applies to arrivals after the release" {
+  let data = "trace\t1\ts\t1\tcomplete\njob\tA\t1\t0\t10\njob\tB\t1\t10\t20\nlimit\t10\t"
+  assert_eq(@concurrency_audit.audit(data + "1").verdict, Within)
+  let reduced = @concurrency_audit.audit(data + "0")
+  assert_eq(reduced.verdict, Exceeded)
+  assert_eq(reduced.definite_ticks, 10L)
+  guard reduced.definite is Some(w) else { fail("missing capacity witness") }
+  assert_eq(w.jobs.map(j => j.id), ["B"])
+}
+
+///|
+test "typed traces reject invalid settings without TSV parsing" {
+  let base = @concurrency_audit.parse(
+    "trace\t1\tms\t2\tcomplete\njob\tA\t1\t1\t3",
+  )
+  let bad : Array[@concurrency_audit.Trace] = [
+    { ..base, initial: -1L, },
+    { ..base, changes: [{ at: 1L, slots: 1L, }, { at: 1L, slots: 2L, }], },
+    { ..base, changes: [{ at: -1L, slots: 2L, }], },
+    { ..base, jobs: [{ ..base.jobs[0], weight: -1L, }], },
+    { ..base, jobs: [{ ..base.jobs[0], id: "\u{3000}task", }], },
+  ]
+  for t in bad {
+    let result = Ok(@concurrency_audit.analyze(t)) catch { e => Err(e) }
+    assert_true(result is Err(@concurrency_audit.Invalid(0, _)))
+  }
+}

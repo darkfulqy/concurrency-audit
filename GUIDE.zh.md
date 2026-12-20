@@ -48,3 +48,5 @@ _build/native/release/build/cmd/audit/audit.exe --json examples/make-complete.ts
 ## 许可
 
 源码、测试和示例计时数据采用 [Apache-2.0](LICENSE) 许可。
+
+用 `--json` 作为第一个选项时，错误信息也以 JSON 形式写入标准错误流。字段 `line` 为 0 时表示问题不对应某一条记录。任务 ID 的首尾不能有 Unicode 空白字符，包括全角空格和不换行空格。

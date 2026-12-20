@@ -33,7 +33,7 @@ audit=_build/native/release/build/cmd/audit/audit.exe
 | 64 | invalid | Bad arguments, empty trace or invalid record. |
 | 66 | unreadable | File, standard input, byte limit or UTF-8 error. |
 
-Use `-` for stdin and `./-example.tsv` for a filename starting with a dash. Input is bounded to 8 MiB. The JSON mode writes results to stdout and input diagnostics to stderr. It encodes signed 64-bit quantities, including timestamps and slot counts, as decimal strings. Record counts and error line numbers are numbers. An absent optional witness can be omitted.
+Use `-` for stdin and `./-example.tsv` for a filename starting with a dash. The CLI rejects inputs above 8 MiB with exit 66 before decoding. The library separately checks the decoded text length. With a leading `--json` flag, successful reads write a report to stdout. Failures write one JSON object to stderr with an `error` message and a `line` number. Line 0 identifies an argument, input stream or whole-trace error. It encodes signed 64-bit quantities, including timestamps and slot counts, as decimal strings. Record counts and error line numbers are numbers. An absent optional witness can be omitted.
 
 ## Browser
 
@@ -64,7 +64,7 @@ The trace exceeds four slots for at least two milliseconds, from tick 12 to 14. 
 | `job` with uncertainty | Unique ID, weight, earliest start, latest start, earliest finish, latest finish |
 | `limit` | Tick, new capacity until the next change |
 
-Blank lines and lines beginning with `#` are ignored. An initial UTF-8 BOM and CRLF are accepted. After the header, row order does not matter. A trace must contain at least one job. Limits are from 0 to 1,000,000. Job weights are from 1 to 1,000,000. Enter unsigned decimal text with 1–19 digits, up to 9,223,372,036,854,775,807. Job IDs have at most 128 UTF-16 units, with no edge spaces, C0/C1 control characters or line separators. Duplicate job IDs and repeated capacity changes at the same time are errors. The library accepts up to 100,000 job and limit rows, 512 UTF-16 units per data row and 8,388,608 UTF-16 units per input.
+Blank lines and lines beginning with `#` are ignored. An initial UTF-8 BOM and CRLF are accepted. After the header, row order does not matter. A trace must contain at least one job. Limits are from 0 to 1,000,000. Job weights are from 1 to 1,000,000. Enter unsigned decimal text with 1–19 digits, up to 9,223,372,036,854,775,807. Job IDs have at most 128 UTF-16 units, with no leading or trailing Unicode whitespace, C0/C1 control characters or line separators. Duplicate job IDs and repeated capacity changes at the same time are errors. The library accepts up to 100,000 job and limit rows, 512 UTF-16 units per data row and 8,388,608 UTF-16 units per input.
 
 ## Library
 
@@ -77,7 +77,7 @@ fn check_trace(text : String) -> @audit.Verdict raise @audit.AuditError {
 }
 ~~~
 
-Use `parse` to inspect a validated trace or `analyze` to revalidate and evaluate a typed trace. `audit` performs both in one pass through the input. Each span has a start, finish, limit and lower and upper counts of occupied slots. `definite` and `possible_only` refer to the first elementary interval of each type.
+Use `parse` to inspect a validated trace or `analyze` to revalidate and evaluate a typed trace. `audit` performs both in one pass through the input. Each span gives `start`, `finish`, `capacity`, and the `lower` and `upper` counts of occupied slots. `definite` and `possible_only` refer to the first elementary interval of each type.
 
 ## Why the bounds work
 

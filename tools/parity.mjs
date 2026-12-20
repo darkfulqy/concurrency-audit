@@ -63,6 +63,27 @@ assert.equal(run(['--json']).status, 64)
 assert.equal(run(['--json', 'not-present.tsv']).status, 66)
 assert.equal(run(['-'], Buffer.from([0xff, 0xfe])).status, 66)
 assert.equal(run(['-'], Buffer.alloc(8_388_609, 32)).status, 66)
+for (const [args, input, exit] of [
+  [['--json'], '', 64],
+  [['--json', '--bad-option'], '', 64],
+  [['--json', 'not-present.tsv'], '', 66],
+  [['--json', '-'], Buffer.from([0xff]), 66],
+  [['--json', '-'], Buffer.alloc(8_388_609, 32), 66],
+]) {
+  const result = run(args, input)
+  assert.equal(result.status, exit)
+  assert.equal(result.stdout, '')
+  const problem = JSON.parse(result.stderr)
+  assert.equal(problem.line, 0)
+  assert.equal(typeof problem.error, 'string')
+  assert(problem.error.length > 0)
+}
+for (const edge of ['\u3000', '\u00a0']) {
+  const t = body + 'job\t' + edge + 'name\t1\t0\t1\n'
+  const invalid = run(['--json', '-'], t)
+  assert.equal(invalid.status, 64)
+  assert.deepEqual(JSON.parse(invalid.stderr), JSON.parse(auditTrace(t)))
+}
 console.log(
   'Native and JS agree on all 5 traces and 5 invalid inputs. CLI streams and exit codes verified.',
 )

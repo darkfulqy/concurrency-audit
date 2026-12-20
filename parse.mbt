@@ -41,9 +41,13 @@ fn check_job(
   ids : Map[String, Bool],
   line : Int32,
 ) -> Unit raise AuditError {
-  if job.id.is_blank() ||
-    job.id.length() > 128 ||
-    job.id.trim().to_owned() != job.id {
+  // String.trim() only strips ASCII whitespace by default. Inspect the two
+  // boundary scalars so that internal Unicode spaces remain part of the ID.
+  let invalid_id = match (job.id.iter().next(), job.id.rev_iter().next()) {
+    (Some(first), Some(last)) => first.is_whitespace() || last.is_whitespace()
+    _ => true
+  }
+  if invalid_id || job.id.length() > 128 {
     raise Invalid(
       line, "expected a nonblank ID of at most 128 UTF-16 units without edge spaces",
     )
