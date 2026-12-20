@@ -98,3 +98,7 @@ The script runs formatting checks, compiles the packages, tests all four backend
 ## Provenance
 
 The interval sweep and TSV format are original. The [MoonBit toolchain and core](https://github.com/moonbitlang/core) provide the language, standard library and runtime. No code from other build analyzers is embedded. The recorded timing samples are documented separately in [examples](examples/README.md). The generated browser bundle combines the same engine with local UI code and the five samples.
+
+## License
+
+[Apache License 2.0](LICENSE). The example timings and tests are included under the same license.

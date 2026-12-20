@@ -44,3 +44,7 @@ _build/native/release/build/cmd/audit/audit.exe --json examples/make-complete.ts
 进程返回 0 表示通过，1 表示确认超限，2 表示证据不足。64 表示参数或记录无效，66 表示文件、编码或输入长度有误。JSON 中的时间戳、时长和名额均使用十进制字符串保存精度。
 
 [英文 API 和算法说明](README.md) · [独立枚举测试](oracle_test.mbt) · [跨后端检验](tools/parity.mjs)
+
+## 许可
+
+源码、测试和示例计时数据采用 [Apache-2.0](LICENSE) 许可。
