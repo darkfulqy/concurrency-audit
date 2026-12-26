@@ -123,7 +123,7 @@ function draw() {
       : '原始记录 · 起始 ' + budget + ' 个名额' + (changes ? ' · ' + changes + ' 次调整' : '')
   $('source').textContent =
     r.job_count +
-    ' 个任务 · ' +
+    ' 条任务记录 · ' +
     (r.complete ? '声明完整' : '部分记录') +
     (override !== null ? ' · 模拟' : '')
   $('decision').dataset.state = r.verdict

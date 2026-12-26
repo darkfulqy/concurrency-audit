@@ -35,6 +35,23 @@ audit=_build/native/release/build/cmd/audit/audit.exe
 
 Use `-` for stdin and `./-example.tsv` for a filename starting with a dash. The CLI rejects inputs above 8 MiB with exit 66 before decoding. The library separately checks the decoded text length. With a leading `--json` flag, successful reads write a report to stdout. Failures write one JSON object to stderr with an `error` message and a `line` number. Line 0 identifies an argument, input stream or whole-trace error. It encodes signed 64-bit quantities, including timestamps and slot counts, as decimal strings. Record counts and error line numbers are numbers. An absent optional witness can be omitted.
 
+## Import one Ninja build
+
+Ninja [logs an entry per output](https://github.com/ninja-build/ninja/blob/v1.13.2/src/build_log.cc), so counting every row as a different command can report impossible overlaps. Use version 7 of the log and capture the files immediately around a **single** build. The following example assumes the binary above, an existing log and a four-slot budget.
+
+~~~sh
+cp .ninja_log before.log
+ninja -j4
+"$audit" --from-ninja 4 before.log .ninja_log > observed.tsv
+"$audit" observed.tsv
+~~~
+
+If there was no log before the build, replace `before.log` in the conversion command with `--fresh`. Do not use that option to bypass snapshot errors. The converter requires the old log to be an exact prefix. It rejects incomplete lines, repeated output paths in the appended records, unsupported versions and empty increments. A successful conversion returns 0. Audit the resulting TSV separately for its verdict.
+
+In MoonBit, `ninja_tsv(after, previous=before, slots=4L)` returns the same text. Use an empty `previous` only for a fresh log. Rows keep their source line numbers as IDs without exporting file paths. The first record for a given start time, finish time and command hash contributes one slot. Any additional records with the same key add possible occupancy only. A command producing three files can therefore account for one to three slots. Different commands can coincide on the recorded millisecond grid.
+
+The report counts one record per output. This count can exceed the number of commands. The trace is always partial. An appended log alone cannot prove that only one build ran, account for child processes, or recover sub-millisecond overlap. Keep snapshots from the same build directory. After log compaction, capture a new before/after pair.
+
 ## Browser
 
 ~~~sh

@@ -12,6 +12,8 @@ pub fn analyze(Trace) -> Report raise AuditError
 
 pub fn audit(String) -> Report raise AuditError
 
+pub fn ninja_tsv(String, previous~ : String, slots~ : Int64) -> String raise AuditError
+
 pub fn parse(String) -> Trace raise AuditError
 
 // Errors

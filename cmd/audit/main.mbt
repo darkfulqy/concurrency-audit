@@ -2,7 +2,9 @@
 let usage =
   #|Usage: audit [--json] TRACE.tsv
   #|       audit [--json] -
-  #|Reads UTF-8 TSV up to 8 MiB. Pass - to read standard input.
+  #|       audit --from-ninja SLOTS (--fresh | BEFORE.log) AFTER.log
+  #|Reads UTF-8 up to 8 MiB per file. Pass - to read standard input.
+  #|--from-ninja converts one build to partial TSV. Exit 0 means converted.
   #|Exit codes: 0 within budget, 1 exceeded, 2 uncertain, 64 invalid trace, 66 input error.
 
 ///|
@@ -82,11 +84,62 @@ async fn diagnostic(
 }
 
 ///|
+async fn convert_ninja(count : String, before : String, after : String) -> Unit {
+  if count.is_empty() ||
+    count.length() > 7 ||
+    count.iter().any(c => c < '0' || c > '9') {
+    diagnostic(false, "Expected a Ninja slot count in 0..1000000")
+    @env.exit(64)
+  }
+  let slots = @string.parse_int64(count, radix=10) catch {
+    _ => {
+      diagnostic(false, "Invalid Ninja slot count")
+      @env.exit(64)
+    }
+  }
+  if slots > 1000000L {
+    diagnostic(false, "Ninja slot count exceeds 1000000")
+    @env.exit(64)
+  }
+  let previous = if before == "--fresh" {
+    ""
+  } else {
+    read_input(before) catch {
+      e => {
+        diagnostic(false, "Cannot read previous Ninja snapshot: \{e}")
+        @env.exit(66)
+      }
+    }
+  }
+  let current = read_input(after) catch {
+    e => {
+      diagnostic(false, "Cannot read current Ninja snapshot: \{e}")
+      @env.exit(66)
+    }
+  }
+  let tsv = @engine.ninja_tsv(current, previous~, slots~) catch {
+    @engine.Invalid(line, reason) => {
+      diagnostic(false, reason, line~)
+      @env.exit(64)
+    }
+  }
+  @stdio.stdout.write(@utf8.encode(tsv))
+}
+
+///|
 async fn main {
   let args = @env.args()
   let (path, structured) = match args {
     [_, "--help"] | [_, "-h"] => {
       println(usage)
+      return
+    }
+    [_, "--from-ninja", count, before, after] if (
+        before == "--fresh" || before == "-" || !before.has_prefix("-")
+      ) &&
+      (after == "-" || !after.has_prefix("-")) &&
+      !(before == "-" && after == "-") => {
+      convert_ninja(count, before, after)
       return
     }
     [_, "--json", path] if path == "-" || !path.has_prefix("-") => (path, true)
