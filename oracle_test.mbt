@@ -58,21 +58,43 @@ test "exhaustive independent two-job schedules with a capacity drop" {
       let (y, y_runs) = pair_y
       let mut min_excess = 4L
       let mut max_excess = 0L
+      let mut min_area = 9L
+      let mut max_area = 0L
+      let mut min_gap = 4L
+      let mut max_gap = 0L
       let mut min_peak = 4L
       let mut max_peak = 0L
       for a in x_runs {
         for b in y_runs {
           let mut excess = 0L
           let mut peak = 0L
+          let mut area = 0L
+          let mut gap = 0L
           for tick in 0..<3 {
             let weight = a[tick] + b[tick]
             let capacity = if tick < 2 { 2L } else { 1L }
             if weight > capacity {
               excess += 1L
+              area += weight - capacity
+              if weight - capacity > gap {
+                gap = weight - capacity
+              }
             }
             if weight > peak {
               peak = weight
             }
+          }
+          if area < min_area {
+            min_area = area
+          }
+          if area > max_area {
+            max_area = area
+          }
+          if gap < min_gap {
+            min_gap = gap
+          }
+          if gap > max_gap {
+            max_gap = gap
           }
           if peak < min_peak {
             min_peak = peak
@@ -97,6 +119,10 @@ test "exhaustive independent two-job schedules with a capacity drop" {
       })
       assert_eq((r.peak_lower, r.peak_upper), (min_peak, max_peak))
       assert_eq((r.definite_ticks, r.possible_ticks), (min_excess, max_excess))
+      assert_eq(r.shortfall.peak_lower, min_gap)
+      assert_eq(r.shortfall.peak_upper, max_gap)
+      assert_eq(r.shortfall.slot_ticks_lower.to_string(), min_area.to_string())
+      assert_eq(r.shortfall.slot_ticks_upper.to_string(), max_area.to_string())
       if min_excess > 0L {
         assert_eq(r.verdict, Exceeded)
       } else if max_excess > 0L {

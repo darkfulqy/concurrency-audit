@@ -87,6 +87,16 @@ Summing weighted shortest and longest intervals gives two occupancy curves. Sort
 
 The sweep and at most two witness selections use O(n log n) time and O(n) space. The tool assumes independent job windows sharing a clock. For correlated errors the outer bounds can be conservative. It cannot infer missing jobs, establish that a declaration of completeness is truthful, or measure CPU usage. Under partial coverage the upper curve describes only observed jobs.
 
+## How much extra capacity was missing?
+
+A duration counts each overloaded tick once. To measure the size of the shortage, the library also subtracts the **current** capacity from occupancy in each interval and clamps negative differences to zero. For example, ten milliseconds missing one slot cost 10 slot-ms. The same duration missing seven slots costs 70 slot-ms.
+
+- `report.shortfall.peak_lower` and `peak_upper` bound the largest number of extra slots needed at once. The peak shortage can occur after the peak occupancy.
+- `slot_ticks_lower` and `slot_ticks_upper` accumulate the shortage times the duration, using arbitrary-precision integers. All four fields are decimal strings in JSON.
+- A partial trace only describes observed jobs. Its upper bound cannot certify spare capacity in the full system.
+
+The `weighted.tsv` sample peaks three slots over the changing budget. It needs between 17 and 18 slot-ms of extra capacity across the trace.
+
 ## Verification
 
 ~~~sh

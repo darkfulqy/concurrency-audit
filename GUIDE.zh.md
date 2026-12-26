@@ -45,6 +45,10 @@ _build/native/release/build/cmd/audit/audit.exe --json examples/make-complete.ts
 
 [英文 API 和算法说明](README.md) · [独立枚举测试](oracle_test.mbt) · [跨后端检验](tools/parity.mjs)
 
+## 怎么读容量缺口
+
+中途调低配额的样例中，最多还差 3 个名额，累计缺口为 17 至 18 名额·毫秒。把每个时段的占用减去当时额度，只取正数，乘持续时间后加总。例如，同样超限 10 毫秒，缺 1 个名额和缺 7 个名额的累计缺口分别为 10 和 70 名额·毫秒。日志不完整时，这些数字只描述已经看到的任务。
+
 ## 许可
 
 源码、测试和示例计时数据采用 [Apache-2.0](LICENSE) 许可。

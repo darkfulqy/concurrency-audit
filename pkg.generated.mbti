@@ -2,6 +2,7 @@
 package "darkfulqy/concurrency_audit"
 
 import {
+  "moonbitlang/core/bigint",
   "moonbitlang/core/debug",
   "moonbitlang/core/json",
 }
@@ -48,9 +49,18 @@ pub struct Report {
   peak_upper : Int64
   definite_ticks : Int64
   possible_ticks : Int64
+  shortfall : Shortfall
   definite : Witness?
   possible_only : Witness?
   spans : Array[Span]
+}
+
+#derive(Eq, @debug.Debug, @json.ToJson)
+pub struct Shortfall {
+  peak_lower : Int64
+  peak_upper : Int64
+  slot_ticks_lower : @bigint.BigInt
+  slot_ticks_upper : @bigint.BigInt
 }
 
 #derive(Eq, @debug.Debug, @json.ToJson)

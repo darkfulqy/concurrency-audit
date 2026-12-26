@@ -163,6 +163,7 @@ fn sweep(trace : Trace) -> Report {
     peak_upper,
     definite_ticks,
     possible_ticks,
+    shortfall: shortfall_in(spans),
     definite,
     possible_only,
     spans,

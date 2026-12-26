@@ -94,6 +94,7 @@ pub struct Report {
   peak_upper : Int64
   definite_ticks : Int64
   possible_ticks : Int64
+  shortfall : Shortfall
   definite : Witness?
   possible_only : Witness?
   spans : Array[Span]

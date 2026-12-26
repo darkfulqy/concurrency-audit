@@ -156,6 +156,12 @@ function draw() {
           '。需要更精确的时间戳才能判定。'
         : '已声明覆盖全部任务。在允许的起止时间内，所有时段的占用上界都没有超过当时的额度。'
   $('peak').textContent = range(r.peak_lower, r.peak_upper)
+  const gap = r.shortfall
+  $('shortfall').hidden = gap.peak_upper === '0'
+  $('shortfall').textContent =
+    (r.complete ? '' : '仅计已记录的任务。') +
+    '最大缺口 ' + range(gap.peak_lower, gap.peak_upper) + ' 个名额，累计缺口 ' +
+    range(gap.slot_ticks_lower, gap.slot_ticks_upper) + ' 名额·' + r.unit + '。'
   for (const [id, ticks] of [
     ['confirmed', r.definite_ticks],
     ['possible', r.possible_ticks],

@@ -271,6 +271,12 @@ summary {
 #explanation {
   color: #385358;
 }
+#shortfall {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  color: #385358;
+  font-variant-numeric: tabular-nums;
+}
 .stats {
   display: grid;
   grid-template-columns: 1fr 1fr 1.14fr;

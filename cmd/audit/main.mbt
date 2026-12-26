@@ -41,6 +41,13 @@ fn explain(r : @engine.Report) -> String {
     "Observed peak slots: \{r.peak_lower}..\{r.peak_upper}",
     "Over budget: definite \{r.definite_ticks} \{r.unit}, possible \{r.possible_ticks} \{r.unit}",
   ]
+  let deficit = r.shortfall
+  lines.push(
+    "Peak shortage (observed): \{deficit.peak_lower}..\{deficit.peak_upper} slots",
+  )
+  lines.push(
+    "Cumulative shortage (observed): \{deficit.slot_ticks_lower}..\{deficit.slot_ticks_upper} slot-\{r.unit}",
+  )
   if !r.complete {
     lines.push("Missing jobs can raise actual occupancy beyond these bounds.")
   }

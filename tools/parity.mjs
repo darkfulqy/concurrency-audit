@@ -30,12 +30,29 @@ for (const [name, exit, verdict, low, high, certain, possible] of expected) {
     assert.equal(result.stderr, '')
     assert.deepEqual(JSON.parse(result.stdout), js)
   }
+  const gap = js.shortfall
+  const deltas = ['lower', 'upper']
+  for (const bound of deltas) {
+    let peak = 0n, area = 0n
+    for (const s of js.spans) {
+      const deficit = BigInt(s[bound]) - BigInt(s.capacity)
+      if (deficit > peak) peak = deficit
+      if (deficit > 0n) area += deficit * (BigInt(s.finish) - BigInt(s.start))
+    }
+    assert.equal(gap['peak_' + bound], String(peak))
+    assert.equal(gap['slot_ticks_' + bound], String(area))
+  }
   const text = run([file])
   assert.equal(text.status, exit)
+  assert(text.stdout.includes(gap.slot_ticks_lower + '..' + gap.slot_ticks_upper + ' slot-' + js.unit))
   assert(text.stdout.startsWith(verdict.toUpperCase() + '  '))
   if (!js.complete) assert.match(text.stdout, /Missing jobs/)
   if (name === 'two-clocks') assert.equal(js.definite.window.start, '12000000000000003')
 }
+const huge = 'trace\t1\tns\t0\tcomplete\njob\tx\t1000000\t0\t9223372036854775807\n'
+const large = JSON.parse(auditTrace(huge))
+assert.equal(large.shortfall.slot_ticks_upper, '9223372036854775807000000')
+assert.deepEqual(JSON.parse(run(['--json', '-'], huge).stdout), large)
 const body = 'trace\t1\tns\t1\tcomplete\n'
 for (const input of [
   '',
