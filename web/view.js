@@ -68,7 +68,9 @@ function invalid(message) {
   $('uniform').hidden = true
   report = null
 }
+const reader = createTraceReader(useInput, invalid)
 function useInput(text, label, sample = '') {
+  reader.cancel()
   raw = text
   title = label
   key = sample
@@ -387,10 +389,12 @@ $('edit').onclick = () => {
   $('editor').open = true
   $('input').focus()
 }
+$('input').oninput = reader.cancel
 $('input').onkeydown = (e) => {
   if (e.key === 'Escape') $('apply').focus()
   if (e.key === 'Tab' && !e.shiftKey) {
     e.preventDefault()
+    reader.cancel()
     $('input').setRangeText('\t', $('input').selectionStart, $('input').selectionEnd, 'end')
   }
 }
@@ -399,22 +403,11 @@ $('apply').onclick = () => {
   $('title').scrollIntoView({ block: 'start' })
 }
 $('upload').onclick = () => $('file').click()
-$('file').onchange = async () => {
+$('file').onchange = () => {
   const f = $('file').files[0]
   if (!f) return
   $('file').value = ''
-  if (f.size > 8388608) {
-    invalid('文件大于 8 MiB。请选择更小的记录。')
-    return
-  }
-  try {
-    useInput(
-      new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await f.arrayBuffer()),
-      f.name,
-    )
-  } catch {
-    invalid('请使用 UTF-8 文本文件。')
-  }
+  return reader.read(f)
 }
 function download(name, text, type) {
   const url = URL.createObjectURL(new Blob([text], { type }))

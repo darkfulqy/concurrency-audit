@@ -31,7 +31,7 @@ const code = {
   ENGINE: bundle,
   DEMOS: 'const demos = ' + JSON.stringify(demos).replaceAll('<', '\\u003c'),
   THEME: read('web/theme.css'),
-  VIEW: read('web/view.js'),
+  VIEW: read('web/read-trace.mjs') + '\n' + read('web/view.js'),
 }
 let html = read('web/shell.html')
 for (const [section, content] of Object.entries(code)) {
